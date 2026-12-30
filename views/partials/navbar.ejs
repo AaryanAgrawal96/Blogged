@@ -1,74 +1,8 @@
-<nav
-  class="navbar navbar-expand-lg bg-body-tertiary bg-dark border-bottom border-body"
-  data-bs-theme="dark"
->
-  <div class="container-fluid">
-    <a class="navbar-brand" href="/">Blogged</a>
-    <button
-      class="navbar-toggler"
-      type="button"
-      data-bs-toggle="collapse"
-      data-bs-target="#navbarNavDropdown"
-      aria-controls="navbarNavDropdown"
-      aria-expanded="false"
-      aria-label="Toggle navigation"
-    >
-      <span class="navbar-toggler-icon"></span>
-    </button>
-    <div class="collapse navbar-collapse" id="navbarNavDropdown">
-      <ul class="navbar-nav">
-        <% if (locals.user) { %>
-        <li class="nav-item">
-          <a class="nav-link active" aria-current="page" href="/">Home</a>
-        </li>
-        <li class="nav-item">
-          <a class="nav-link" href="/blog/create">Create blog</a>
-        </li>
-        <li class="nav-item dropdown ms-2">
-          <a
-            class="nav-link dropdown-toggle d-flex align-items-center"
-            href="#"
-            role="button"
-            data-bs-toggle="dropdown"
-            aria-expanded="false"
-          >
-            <img
-              src="<%= locals.user.pfpUrl || '/images/default.png' %>"
-              alt="avatar"
-              width="32"
-              height="32"
-              class="rounded-circle me-2"
-            />
-            <span><%= locals.user.username %></span>
-          </a>
-          <ul class="dropdown-menu dropdown-menu-end">
-            <li><a class="dropdown-item" href="/user/my-blogs">My Blogs</a></li>
-            <li>
-              <a class="dropdown-item" href="/user/profile">View Profile</a>
-            </li>
-            <li><hr class="dropdown-divider" /></li>
-            <li><a class="dropdown-item" href="/user/signout">Logout</a></li>
-          </ul>
-        </li>
-
-        <% } else { %>
-        <li class="nav-item">
-          <a class="nav-link" href="/user/signup">Create account</a>
-        </li>
-        <li class="nav-item">
-          <a class="nav-link" href="/user/signin">Log in</a>
-        </li>
-        <% } %>
-      </ul>
-      <div class="d-flex ms-auto">
-        <button id="theme-toggle" class="btn btn-sm btn-outline-secondary">
-          🌙
-        </button>
-      </div>
-    </div>
-  </div>
-</nav>
-
-<% if (locals.error) { %>
-<div class="alert alert-danger" role="alert"><%= locals.error %></div>
-<% } %>
+<header class="site-header"><nav class="topbar" aria-label="Main navigation">
+<a href="/" class="brand">Blogged<span>.</span></a>
+<div class="nav-links"><a href="/">Explore</a>
+<% if (locals.user) { %><a href="/user/my-blogs">My stories</a><a href="/user/profile" class="nav-profile"><img src="<%= locals.user.pfpUrl || '/images/default.png' %>" alt=""><span><%= locals.user.username %></span></a><a href="/user/signout">Sign out</a><a href="/blog/create" class="button small">Write ↗</a>
+<% } else { %><a href="/user/signin">Sign in</a><a href="/user/signup" class="button small">Join Blogged</a><% } %>
+<button id="theme-toggle" class="theme-button" type="button" aria-label="Toggle color theme">☾</button></div>
+</nav></header>
+<% if (locals.error) { %><div class="notice" role="alert"><%= locals.error %></div><% } %>

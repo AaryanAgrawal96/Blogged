@@ -22,6 +22,7 @@ const blogSchema = new Schema(
       type: String,
       default: "/images/defaultCover.png",
     },
+    likes: { type: [Schema.Types.ObjectId], ref: "user", default: [] },
     createdBy: {
       type: Schema.Types.ObjectId,
       ref: "user",

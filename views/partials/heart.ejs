@@ -1,0 +1,10 @@
+<% const likeIds = blog.likes || []; const didLike = Boolean(locals.user && likeIds.some(id => String(id) === String(user._id))); %>
+<div class="appreciation" data-story-like="<%= blog._id %>">
+<% if (locals.user) { %>
+<form action="/blog/<%= blog._id %>/like" method="post" class="like-form">
+<input type="hidden" name="liked" value="<%= !didLike %>">
+<button type="submit" class="heart-button" aria-pressed="<%= didLike %>" aria-label="<%= didLike ? 'Remove appreciation' : 'Appreciate story' %>" title="<%= didLike ? 'Remove appreciation' : 'Appreciate story' %>"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M20.8 4.9a5.5 5.5 0 0 0-7.8 0l-1 1-1-1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.3a5.5 5.5 0 0 0 0-7.8Z"/></svg></button>
+</form>
+<% } else { %><a class="heart-button" href="/user/signin" aria-label="Sign in to appreciate story" title="Sign in to appreciate story"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M20.8 4.9a5.5 5.5 0 0 0-7.8 0l-1 1-1-1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.3a5.5 5.5 0 0 0 0-7.8Z"/></svg></a><% } %>
+<span class="like-count" aria-live="polite"><%= likeIds.length %></span><span class="sr-only"> appreciations</span>
+<span class="like-error" aria-live="polite"></span></div>

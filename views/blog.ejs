@@ -1,68 +1,15 @@
-<!DOCTYPE html>
-<html lang="en">
-  <head>
-    <%- include("./partials/head.ejs") %>
-    <title>Blog</title>
-  </head>
-  <body>
-    <%- include("./partials/scripts.ejs") %> <%-
-    include("./partials/navbar.ejs") %>
-
-    <!-- Blog content -->
-    <div class="container mt-4">
-      <h1><%= blog.title %></h1>
-      <img
-        src="<%= blog.coverUrl %>"
-        class="img-fluid rounded"
-        style="max-height: 360px; object-fit: cover"
-      />
-      <div class="mt-3 blog-body"><%- blog.body %></div>
-    </div>
-
-    <!-- Blog author -->
-    <div class="container mt-4">
-      <img
-        src="<%= blog.createdBy?.pfpUrl || '/images/default.png' %>"
-        width="50px"
-      />
-      <%= blog.createdBy?.username || "Deleted user" %>
-    </div>
-
-    <!-- Comments section -->
-    <div class="container mt-4">
-      <h1>Comments (<%= comments.length %>)</h1>
-
-      <% if (locals.user) { %>
-      <form action="/blog/comment/<%= blog._id %>" method="post">
-        <div class="mt-3">
-          <input
-            type="text"
-            name="content"
-            class="form-control"
-            placeholder="Leave a comment"
-          />
-          <button class="btn btn-primary mt-3 mb-3" type="submit">
-            Comment
-          </button>
-        </div>
-      </form>
-      <% } %>
-
-      <!-- Existing comments -->
-      <div class="mt-3">
-        <% comments.forEach(comment => { %>
-        <div class="mb-3">
-          <img
-            src="<%= comment.createdBy?.pfpUrl || '/images/default.png' %>"
-            width="50px"
-          />
-          <strong>
-            <%= comment.createdBy?.username || "Deleted user" %>
-          </strong>
-          <pre><%= comment.content %></pre>
-        </div>
-        <% }) %>
-      </div>
-    </div>
-  </body>
-</html>
+<!DOCTYPE html><html lang="en"><head><%- include('./partials/head.ejs') %><title><%= blog.title %> | Blogged</title></head><body>
+<%- include('./partials/navbar.ejs') %>
+<main class="shell"><article class="reading">
+<a href="/" class="back-link">← Back to the reading room</a>
+<header class="article-header"><span class="eyebrow"><%= blog.category || 'Stories' %></span><h1><%= blog.title %></h1>
+<% if(blog.preview) { %><p class="dek"><%= blog.preview %></p><% } %>
+<div class="byline"><img src="<%= blog.createdBy?.pfpUrl || '/images/default.png' %>" alt=""><span><%= blog.createdBy?.username || 'Deleted user' %></span><% if(blog.createdAt) { %><span class="date"><%= new Date(blog.createdAt).toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'}) %></span><% } %></div><% if (locals.user && blog.createdBy && String(user._id) === String(blog.createdBy._id)) { %><a class="button secondary small edit-story-link" href="/blog/<%= blog._id %>/edit">Edit story</a><% } %></header>
+<% if (blog.coverUrl && blog.coverUrl !== '/images/defaultCover.png') { %><img class="article-cover" src="<%= blog.coverUrl %>" alt="" onerror="this.style.display='none'"><% } %>
+<div class="blog-body <%= ["Poems", "Haikus", "Freestyles"].includes(blog.category) ? "verse-body" : "" %>"><% if (locals.isRichBody) { %><%- safeBody %><% } else { %><%= blog.body %><% } %></div><div class="reading-appreciation"><%- include('./partials/heart.ejs',{blog}) %></div></article>
+<section class="discussion"><span class="eyebrow">THE CONVERSATION</span><h2>Responses (<%= comments.length %>)</h2>
+<% if (locals.user) { %><form action="/blog/comment/<%= blog._id %>" method="post" class="comment-form"><label for="comment">What did this make you think about?</label><textarea id="comment" name="content" placeholder="Share your thoughts…" required rows="3"></textarea><button class="button" type="submit">Post response</button></form>
+<% } else { %><p><a href="/user/signin">Sign in</a> to join the conversation.</p><% } %>
+<% comments.forEach(comment => { %><div class="response"><div class="byline"><img src="<%= comment.createdBy?.pfpUrl || '/images/default.png' %>" alt=""><strong><%= comment.createdBy?.username || 'Deleted user' %></strong></div><p><%= comment.content %></p></div><% }); %>
+<% if (!comments.length) { %><p class="muted">No responses yet. Start the conversation.</p><% } %></section></main>
+<footer class="site-footer"><span>Blogged.</span><p>For the love of words.</p></footer><%- include('./partials/scripts.ejs') %></body></html>

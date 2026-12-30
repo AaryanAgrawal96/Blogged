@@ -1,32 +1,33 @@
-<script
-  src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"
-  integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI"
-  crossorigin="anonymous"
-></script>
 <script>
-  // Theme toggle: persist in localStorage and toggle 'dark' class on <html>
-  document.addEventListener("DOMContentLoaded", function () {
-    const btn = document.getElementById("theme-toggle");
-    const root = document.documentElement;
-    function applyTheme(t) {
-      if (t === "dark") root.classList.add("dark");
-      else root.classList.remove("dark");
-      if (btn) btn.textContent = t === "dark" ? "☀️" : "🌙";
-    }
-    const stored =
-      localStorage.getItem("theme") ||
-      (window.matchMedia &&
-      window.matchMedia("(prefers-color-scheme: dark)").matches
-        ? "dark"
-        : "light");
-    applyTheme(stored);
-    if (btn) {
-      btn.addEventListener("click", () => {
-        const cur = root.classList.contains("dark") ? "dark" : "light";
-        const next = cur === "dark" ? "light" : "dark";
-        localStorage.setItem("theme", next);
-        applyTheme(next);
-      });
-    }
-  });
+document.addEventListener('DOMContentLoaded', () => {
+ const root = document.documentElement, btn = document.getElementById('theme-toggle');
+ if (!btn) return;
+ function sync() { const dark = root.classList.contains('dark'); btn.textContent = dark ? '☀' : '☾'; btn.setAttribute('aria-pressed', String(dark)); }
+ sync(); btn.addEventListener('click', () => { const dark = root.classList.toggle('dark'); try { localStorage.setItem('theme', dark ? 'dark' : 'light'); } catch(e) {} sync(); });
+});
+</script>
+<script>
+document.addEventListener("submit", async event => {
+  const form = event.target.closest(".like-form");
+  if (!form || typeof fetch !== "function") return;
+  event.preventDefault();
+  const button = form.querySelector("button"), input = form.querySelector("input[name=liked]");
+  if (button.disabled) return;
+  const wrapper = form.closest(".appreciation");
+  const error = wrapper.querySelector(".like-error");
+  button.disabled = true; error.textContent = "";
+  try {
+    const result=await fetch(form.action,{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded","Accept":"application/json"},body:new URLSearchParams({liked:input.value})});
+    if(result.status===401){location.href="/user/signin";return;}
+    if(!result.ok)throw new Error("Could not save appreciation.");
+    const data=await result.json();
+    document.querySelectorAll("[data-story-like]").forEach(el=>{
+      if(el.dataset.storyLike!==wrapper.dataset.storyLike)return;
+      const b=el.querySelector("button"), i=el.querySelector("input[name=liked]");
+      if(b&&i){b.setAttribute("aria-pressed",String(data.liked));b.setAttribute("aria-label",data.liked?"Remove appreciation":"Appreciate story");b.title=data.liked?"Remove appreciation":"Appreciate story";i.value=String(!data.liked);}
+      el.querySelector(".like-count").textContent=data.count;
+    });
+  } catch(e){error.textContent="Could not save. Try again.";}
+  finally{button.disabled=false;}
+});
 </script>

@@ -1,94 +1,55 @@
 <!DOCTYPE html>
 <html lang="en">
-  <head>
-    <%- include('./partials/head.ejs') %>
-    <title>Homepage</title>
-  </head>
-  <body>
-    <%- include('./partials/scripts.ejs') %> <%-
-    include('./partials/navbar.ejs') %>
-
-    <div class="container mt-3">
-      <div class="row mb-3">
-        <div class="col-md-8">
-          <form class="d-flex" role="search" method="get" action="/">
-            <input
-              class="form-control me-2"
-              type="search"
-              placeholder="Search by title or content"
-              aria-label="Search"
-              name="q"
-              value="<%= query %>"
-            />
-            <% if (selectedGenre) { %>
-            <input type="hidden" name="genre" value="<%= selectedGenre %>" />
-            <% } %>
-            <button class="btn btn-outline-primary" type="submit">
-              Search
-            </button>
-          </form>
-        </div>
+<head>
+  <%- include('./partials/head.ejs') %>
+  <title>Blogged | A place for words</title>
+</head>
+<body>
+  <%- include('./partials/navbar.ejs') %>
+  <main class="shell">
+    <section class="masthead">
+      <div class="eyebrow">THE LITERARY CORNER OF THE INTERNET</div>
+      <h1>Words worth<br><em>getting lost in.</em></h1>
+      <p>Discover new perspectives, quiet thoughts, and stories that stay with you. A home for readers and writers alike.</p>
+      <a href="<%= locals.user ? '/blog/create' : '/user/signup' %>" class="button">Start writing <span aria-hidden="true">↗</span></a>
+    </section>
+    <section class="discovery" aria-label="Discover stories">
+      <div class="section-head"><div><span class="eyebrow">THE READING ROOM</span><h2>Find your next read.</h2></div>
+        <form class="search" role="search" action="/" method="get">
+          <input type="search" name="q" value="<%= query %>" placeholder="Search stories…" aria-label="Search stories">
+          <% if (selectedGenre) { %><input type="hidden" name="genre" value="<%= selectedGenre %>"><% } %>
+          <button type="submit">Search</button>
+        </form>
       </div>
-
-      <div class="row">
-        <div class="col-12 mb-3">
-          <nav class="nav nav-pills overflow-auto genres-nav">
-            <% const genres =
-            ['Articles','Freestyles','Haikus','Poems','Prose','Short-stories'];
-            %>
-            <a class="nav-link <%= !selectedGenre ? 'active' : '' %>" href="/"
-              >All</a
-            >
-            <% genres.forEach(g => { %>
-            <a
-              class="nav-link <%= selectedGenre===g ? 'active' : '' %>"
-              href="/?genre=<%= encodeURIComponent(g) %>"
-              ><%= g %></a
-            >
-            <% }) %>
-          </nav>
-        </div>
-      </div>
-
-      <div class="row row-cols-1 row-cols-md-3 g-4">
-        <% blogs.forEach(blog => { %>
-        <div class="col">
-          <div class="card h-100 shadow-sm">
-            <img
-              src="<%= blog.coverUrl %>"
-              class="card-img-top home-card-img"
-              alt="<%= blog.title %>"
-            />
-            <div class="card-body d-flex flex-column">
-              <h5 class="card-title">
-                <a
-                  href="/blog/<%= blog._id %>"
-                  class="stretched-link text-decoration-none"
-                  ><%= blog.title %></a
-                >
-              </h5>
-              <p class="text-muted mb-1 small d-flex align-items-center">
-                <img
-                  src="<%= blog.createdBy?.pfpUrl || '/images/default.png' %>"
-                  width="28"
-                  height="28"
-                  class="rounded-circle me-2"
-                  alt="author"
-                />
-                by <%= blog.createdBy ? blog.createdBy.username : 'Unknown' %>
-              </p>
-              <p class="card-text text-truncate">
-                <%= blog.preview && blog.preview.length ? blog.preview :
-                (blog.body || '').replace(/<[^>]+>/g, '').substring(0, 160) %>
-              </p>
-              <div class="mt-auto">
-                <span class="badge bg-secondary"><%= blog.category %></span>
+      <nav class="genre-list" aria-label="Genres">
+        <% const genres = ['Articles','Freestyles','Haikus','Poems','Prose','Short-stories']; %>
+        <% ['All', ...genres].forEach(g => { %>
+          <a class="genre <%= (g === 'All' ? !selectedGenre : selectedGenre === g) ? 'active' : '' %>" href="/?<%= g === 'All' ? '' : 'genre=' + encodeURIComponent(g) %><%= query ? (g === 'All' ? '' : '&') + 'q=' + encodeURIComponent(query) : '' %>"><%= g === 'Short-stories' ? 'Short stories' : g %></a>
+        <% }); %>
+      </nav>
+      <% if (!blogs.length) { %>
+        <div class="empty"><span class="eyebrow">A QUIET PAGE</span><h3>No stories found.</h3><p>Try a different search or discover another genre.</p><a class="button secondary" href="/">Explore all stories</a></div>
+      <% } else { %>
+        <div class="story-grid">
+          <% blogs.forEach((blog, index) => { %>
+            <article class="story <%= index === 0 && !query && !selectedGenre ? 'featured' : '' %>">
+              <a href="/blog/<%= blog._id %>" class="story-image" aria-label="Read <%= blog.title %>">
+                <% if (blog.coverUrl && blog.coverUrl !== '/images/defaultCover.png') { %><img src="<%= blog.coverUrl %>" alt="" loading="lazy" onerror="this.style.display='none'"><% } %>
+                <span class="cover-mark" aria-hidden="true">B.</span>
+              </a>
+              <div class="story-content"><span class="eyebrow"><%= blog.category || 'Stories' %></span>
+                <h3><a href="/blog/<%= blog._id %>"><%= blog.title %></a></h3>
+                <p><%= blog.preview || (blog.body || '').replace(/<[^>]+>/g, ' ').substring(0, 160) %></p>
+                <div class="byline"><img src="<%= blog.createdBy?.pfpUrl || '/images/default.png' %>" alt=""><span><%= blog.createdBy?.username || 'Unknown author' %></span><% if (blog.createdAt) { %><span class="date"><%= new Date(blog.createdAt).toLocaleDateString('en-IN', { month: 'short', day: 'numeric' }) %></span><% } %></div>
+                
               </div>
-            </div>
-          </div>
+            </article>
+          <% }); %>
         </div>
-        <% }) %>
-      </div>
-    </div>
-  </body>
+      <% } %>
+    </section>
+  </main>
+  <footer class="site-footer"><span>Blogged.</span><p>For the love of words.</p></footer>
+  <%- include('./partials/scripts.ejs') %>
+</body>
 </html>

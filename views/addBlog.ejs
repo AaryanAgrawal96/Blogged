@@ -1,80 +1,31 @@
-<!DOCTYPE html>
-<html lang="en">
-  <head>
-    <%- include('./partials/head.ejs') %>
-    <link href="https://cdn.quilljs.com/1.3.6/quill.snow.css" rel="stylesheet">
-    <title>Add new blog</title>
-  </head>
-  <body>
-    <%- include('./partials/scripts.ejs') %>
-    <%- include('./partials/navbar.ejs') %>
-
-    <div class="container mt-3">
-      <form action="/blog" method="post" enctype="multipart/form-data">
-        <div class="mb-3">
-          <label for="coverImg" class="form-label">Cover Image</label>
-          <input
-            type="file"
-            class="form-control"
-            id="coverImg"
-            name="coverImg"
-            aria-describedby="coverImg"
-          />
-        </div>
-        <div class="mb-3">
-          <label for="category" class="form-label">Blog type / Genre</label>
-          <select id="category" name="category" class="form-select">
-            <% const types = ['Articles','Freestyles','Haikus','Poems','Prose','Short-stories']; %>
-            <% types.forEach(t => { %>
-              <option value="<%= t %>" <%= (selectedType === t || (!selectedType && t==='Articles')) ? 'selected' : '' %>><%= t %></option>
-            <% }) %>
-          </select>
-        </div>
-          <div class="mb-3">
-            <label for="preview" class="form-label">Preview (one line)</label>
-            <input id="preview" name="preview" class="form-control" maxlength="200" placeholder="Short preview shown on home page">
-          </div>
-        <div class="mb-3">
-          <label for="title" class="form-label">Title</label>
-          <input
-            type="text"
-            class="form-control"
-            id="title"
-            name="title"
-            aria-describedby="title"
-            placeholder="Add a title"
-          />
-        </div>
-        <div class="mb-3">
-          <label for="body" class="form-label">Body</label>
-          <input type="hidden" id="hiddenBody" name="body" />
-          <div id="editor" style="min-height: 300px; background: white; border-radius:6px;"></div>
-        </div>
-        <div class="mb-3">
-          <button type="submit" class="btn btn-primary">Post</button>
-        </div>
-      </form>
-    </div>
-    <script src="https://cdn.quilljs.com/1.3.6/quill.min.js"></script>
-    <script>
-      const quill = new Quill('#editor', {
-        theme: 'snow',
-        modules: {
-          toolbar: [
-            [{ header: [1, 2, 3, false] }],
-            ['bold', 'italic', 'underline', 'strike'],
-            ['blockquote', 'code-block'],
-            [{ list: 'ordered' }, { list: 'bullet' }],
-            ['link', 'image'],
-            ['clean']
-          ]
-        }
-      });
-      const form = document.querySelector('form');
-      form.addEventListener('submit', function(e){
-        const html = quill.root.innerHTML;
-        document.getElementById('hiddenBody').value = html;
-      });
-    </script>
-  </body>
-</html>
+<!DOCTYPE html><html lang="en"><head><%- include('./partials/head.ejs') %><link href="https://cdn.quilljs.com/1.3.6/quill.snow.css" rel="stylesheet"><title><%= locals.editingStory ? 'Edit story' : 'Write' %> | Blogged</title></head><body>
+<%- include('./partials/navbar.ejs') %>
+<% const story = locals.editingStory; const back = story ? '/blog/' + story._id : '/'; %>
+<main class="form-shell"><a href="<%= back %>" class="back-link">← <%= story ? 'Back to story' : 'Back to stories' %></a><span class="eyebrow">YOUR WRITING SPACE</span>
+<h1><% if (story) { %>Make it<br><em>even better.</em><% } else { %>Make something<br><em>worth reading.</em><% } %></h1>
+<p class="muted"><%= story ? 'Revise your story. Your original publication date will stay the same.' : 'Every story begins somewhere.' %></p>
+<% if (locals.error) { %><p class="notice"><%= error %></p><% } %>
+<form id="story-form" action="<%= story ? '/blog/' + story._id + '/edit' : '/blog' %>" method="post" enctype="multipart/form-data" class="panel stack">
+<label for="title">Title</label><input id="title" name="title" type="text" placeholder="Give your story a name" required value="<%= story?.title || '' %>">
+<label for="category">Genre</label><select id="category" name="category"><% ['Articles','Freestyles','Haikus','Poems','Prose','Short-stories'].forEach(t => { %><option value="<%= t %>" <%= (story?.category || selectedType) === t ? 'selected' : '' %>><%= t === 'Short-stories' ? 'Short stories' : t %></option><% }); %></select>
+<label for="preview">Subtitle or preview</label><input id="preview" name="preview" maxlength="200" placeholder="A line to draw readers in" value="<%= story?.preview || '' %>">
+<label for="coverImg"><%= story ? 'Replace cover image (optional)' : 'Cover image (optional)' %></label>
+<% if (story?.coverUrl && story.coverUrl !== '/images/defaultCover.png') { %><img class="edit-cover-preview" src="<%= story.coverUrl %>" alt="Existing cover"><small class="muted">Leave this empty to keep the current cover.</small><% } %>
+<input id="coverImg" name="coverImg" type="file" accept="image/jpeg,image/png,image/webp,image/gif">
+<label for="hiddenBody">Your story</label><textarea id="hiddenBody" name="body" rows="10" placeholder="Begin writing." required data-rich="<%= Boolean(locals.isRichBody) %>"><%= story?.body || '' %></textarea><div id="editor" hidden></div>
+<div class="form-actions"><a href="<%= back %>" class="button secondary">Cancel</a><button class="button" type="submit"><%= story ? 'Save changes' : 'Publish story' %> →</button></div></form></main>
+<script src="https://cdn.quilljs.com/1.3.6/quill.min.js"></script><script>
+if (window.Quill) {
+  const input=document.getElementById('hiddenBody'), el=document.getElementById('editor');
+  const initial=input.value; input.hidden=true; input.required=false; el.hidden=false;
+  const quill=new Quill(el,{theme:'snow',placeholder:'Begin writing.',modules:{toolbar:[[{header:[1,2,3,false]}],['bold','italic','underline','strike'],['blockquote','code-block'],[{list:'ordered'},{list:'bullet'}],['link','image'],['clean']]}});
+  if (initial) {
+    if(input.dataset.rich==='true') quill.setContents(quill.clipboard.convert(initial));
+    else quill.setText(initial);
+  }
+  document.getElementById('story-form').addEventListener('submit',e=>{
+    if(!quill.getText().trim() && !quill.root.querySelector('img')) {e.preventDefault();quill.focus();return;}
+    input.value=quill.root.innerHTML;
+  });
+}
+</script><%- include('./partials/scripts.ejs') %></body></html>
